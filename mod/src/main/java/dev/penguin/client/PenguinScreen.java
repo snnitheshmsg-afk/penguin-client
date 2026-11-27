@@ -49,25 +49,13 @@ public class PenguinScreen extends Screen {
         int pages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
         page = Math.min(page, pages - 1);
 
-        StringWidget title = new StringWidget(
-                0, 12, this.width, 12,
-                Component.translatable("penguinclient.menu.title").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD),
-                this.font);
-        title.alignCenter();
-        this.addRenderableWidget(title);
-
-        StringWidget sub = new StringWidget(
-                0, 26, this.width, 10,
-                Component.translatable("penguinclient.menu.subtitle").withStyle(ChatFormatting.DARK_PURPLE),
-                this.font);
-        sub.alignCenter();
-        this.addRenderableWidget(sub);
+        this.addRenderableWidget(centeredLabel(12,
+                Component.translatable("penguinclient.menu.title").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD)));
+        this.addRenderableWidget(centeredLabel(26,
+                Component.translatable("penguinclient.menu.subtitle").withStyle(ChatFormatting.DARK_PURPLE)));
 
         if (entries.isEmpty()) {
-            StringWidget empty = new StringWidget(
-                    0, 90, this.width, 10, Component.translatable("penguinclient.menu.empty"), this.font);
-            empty.alignCenter();
-            this.addRenderableWidget(empty);
+            this.addRenderableWidget(centeredLabel(90, Component.translatable("penguinclient.menu.empty")));
         }
 
         int start = page * PER_PAGE;
@@ -92,11 +80,8 @@ public class PenguinScreen extends Screen {
         prev.active = page > 0;
         this.addRenderableWidget(prev);
 
-        StringWidget pageLabel = new StringWidget(
-                cx - 90, navY + 5, 180, 10,
-                Component.translatable("penguinclient.menu.page", page + 1, pages), this.font);
-        pageLabel.alignCenter();
-        this.addRenderableWidget(pageLabel);
+        this.addRenderableWidget(centeredLabel(navY + 5,
+                Component.translatable("penguinclient.menu.page", page + 1, pages)));
 
         Button next = Button.builder(Component.translatable("penguinclient.menu.next"), b -> {
             page++;
@@ -114,6 +99,12 @@ public class PenguinScreen extends Screen {
     @Override
     public void onClose() {
         Minecraft.getInstance().gui.setScreen(parent);
+    }
+
+    /** Text label centred on screen. (StringWidget.alignCenter() no longer exists in 26.3, so size it to the text.) */
+    private StringWidget centeredLabel(int y, Component text) {
+        int w = this.font.width(text);
+        return new StringWidget((this.width - w) / 2, y, w, 10, text, this.font);
     }
 
     private void discover() {
