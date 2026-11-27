@@ -42,10 +42,22 @@ def main():
     chosen = {}      # project_id -> (title, version)
     skipped, failed = [], []
 
+    def title_of(project):
+        try:
+            return mr.get_json(f"/project/{project}")["title"]
+        except Exception:
+            return str(project)
+
     def add(project, label, required, via=None):
         v = mr.best_version(project, mc, loader)
         if v is None:
-            (failed if required else skipped).append(f"{label}" + (f" (needed by {via})" if via else ""))
+            if via:
+                # A dependency with no matching build: skip it (many are optional/bundled/other-loader) and report it.
+                skipped.append(f"{title_of(project)} (dependency of {via}) - no {mc} Fabric build")
+            elif required:
+                failed.append(label)
+            else:
+                skipped.append(f"{label} - no {mc} Fabric build")
             return
         pid = v["project_id"]
         if pid in chosen:
@@ -53,7 +65,7 @@ def main():
         chosen[pid] = (label, v)
         for dep in v.get("dependencies", []):
             if dep.get("dependency_type") == "required" and dep.get("project_id"):
-                add(dep["project_id"], dep["project_id"], True, via=label)
+                add(dep["project_id"], title_of(dep["project_id"]), False, via=label)
 
     for m in cfg["mods"]:
         slug = m["slug"]
@@ -100,7 +112,7 @@ def main():
     for pid, (label, v) in sorted(chosen.items(), key=lambda kv: kv[1][0].lower()):
         print(f"  + {label:32} {v['version_number']}")
     if skipped:
-        print("\nSkipped (no 26.3 Fabric build yet):", *skipped, sep="\n  - ")
+        print("\nSkipped:", *skipped, sep="\n  - ")
 
 
 if __name__ == "__main__":
