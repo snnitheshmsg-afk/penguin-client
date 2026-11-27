@@ -30,6 +30,24 @@ jobs:
       - name: Compile the Penguin Client mod
         run: gradle -p mod build --stacktrace
 
+      - name: Report compile errors and 26.3 API names (runs only on failure)
+        if: failure()
+        run: |
+          {
+            echo '## Compile errors'
+            echo '```'
+            gradle -p mod compileJava --console=plain 2>&1 | grep -A2 -E 'error:' | head -120
+            echo '```'
+            echo '## Minecraft 26.3 API'
+            echo '```'
+            JAR=$(find ~/.gradle ~/.m2 -name '*.jar' -size +5M ! -name '*sources*' 2>/dev/null | xargs -I{} sh -c 'unzip -l {} 2>/dev/null | grep -q "com/mojang/blaze3d/platform/InputConstants.class" && echo {}' | head -1)
+            echo "jar: $JAR"
+            for c in 'com.mojang.blaze3d.platform.InputConstants$Type' 'net.minecraft.client.gui.components.StringWidget' 'net.minecraft.client.gui.components.AbstractStringWidget' 'net.minecraft.client.KeyMapping' 'net.minecraft.client.KeyMapping$Category' 'com.mojang.blaze3d.platform.Window'; do
+              javap -cp "$JAR" -public "$c" 2>&1 | head -60
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Build the modpack
         run: python pack/build_pack.py --jar "$(ls mod/build/libs/PenguinClient-*.jar | grep -v sources | head -n1)" --out PenguinClient.mrpack
 
