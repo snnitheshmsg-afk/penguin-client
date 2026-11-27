@@ -29,7 +29,7 @@ public class PenguinClient implements ClientModInitializer {
 
         menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.penguinclient.menu",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_RSHIFT,
                 category));
 
