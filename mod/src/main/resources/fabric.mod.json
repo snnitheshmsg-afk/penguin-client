@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "penguinclient",
+  "version": "${version}",
+  "name": "Penguin Client",
+  "description": "A purple/galaxy PvP and performance pack. Press Right Shift to open the Penguin menu and configure every installed mod.",
+  "authors": ["Penguin"],
+  "license": "MIT",
+  "icon": "assets/penguinclient/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.penguin.client.PenguinClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

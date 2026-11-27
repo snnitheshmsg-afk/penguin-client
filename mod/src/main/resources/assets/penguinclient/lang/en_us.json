@@ -1,0 +1,11 @@
+{
+  "key.penguinclient.menu": "Open Penguin Menu",
+  "key.category.penguinclient.main": "Penguin Client",
+  "penguinclient.menu.title": "Penguin Client",
+  "penguinclient.menu.subtitle": "Right Shift to open  |  pick a mod to configure",
+  "penguinclient.menu.done": "Done",
+  "penguinclient.menu.prev": "< Prev",
+  "penguinclient.menu.next": "Next >",
+  "penguinclient.menu.page": "Page %s / %s",
+  "penguinclient.menu.empty": "No configurable mods found"
+}
